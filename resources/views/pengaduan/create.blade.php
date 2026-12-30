@@ -99,6 +99,79 @@
             margin-top: 10px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
+
+        .history-card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .history-table > :not(caption) > * > * {
+            padding: 0.95rem 1.05rem;
+            vertical-align: middle;
+        }
+
+        .history-table thead th {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            font-weight: 700;
+            color: #64748b;
+            background-color: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .badge-custom {
+            font-weight: 600;
+            padding: 0.42rem 0.72rem;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .photo-thumb {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .photo-thumb:hover {
+            transform: scale(1.08);
+        }
+
+        .photo-placeholder {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .mini-stat {
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            background-color: #f8fafc;
+            padding: 0.75rem 1rem;
+        }
+
+        .filter-pill {
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.38rem 0.9rem;
+        }
     </style>
 </head>
 <body>
@@ -223,14 +296,324 @@
                 </div>
             </div>
 
+            <!-- Bagian Riwayat & Status Pengaduan (Read-Only) -->
+        </div>
+    </div>
+
+    <div class="row justify-content-center mt-5" id="riwayat">
+        <div class="col-xl-11">
+            <div class="history-card">
+                <div class="p-4 border-bottom bg-white">
+                    <div class="row align-items-center g-3 mb-3">
+                        <div class="col-md-7">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="badge bg-primary-subtle text-primary rounded-2 p-2">
+                                    <i class="bi bi-clock-history fs-6"></i>
+                                </span>
+                                <h4 class="fw-bold mb-0">Riwayat & Status Pengaduan</h4>
+                            </div>
+                            <p class="text-muted small mb-0">
+                                Pantau hasil klasifikasi AI dan tindak lanjut terbaru dari petugas admin (tampilan hanya-baca).
+                            </p>
+                        </div>
+                        <div class="col-md-5 text-md-end">
+                            <a href="{{ route('lapor.create', array_filter(['status' => $status_filter])) }}#riwayat" class="btn btn-outline-secondary btn-sm rounded-3">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang Status
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Status -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6 col-md-3">
+                            <div class="mini-stat d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-muted small fw-semibold">Total</div>
+                                    <div class="fs-5 fw-bold text-dark">{{ $status_counts['semua'] }}</div>
+                                </div>
+                                <i class="bi bi-inbox-fill fs-4 text-secondary"></i>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="mini-stat d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-muted small fw-semibold">Menunggu</div>
+                                    <div class="fs-5 fw-bold text-warning">{{ $status_counts['menunggu'] }}</div>
+                                </div>
+                                <i class="bi bi-hourglass-split fs-4 text-warning"></i>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="mini-stat d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-muted small fw-semibold">Diproses</div>
+                                    <div class="fs-5 fw-bold text-primary">{{ $status_counts['diproses'] }}</div>
+                                </div>
+                                <i class="bi bi-gear-wide-connected fs-4 text-primary"></i>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="mini-stat d-flex align-items-center justify-content-between">
+                                <div>
+                                    <div class="text-muted small fw-semibold">Selesai</div>
+                                    <div class="fs-5 fw-bold text-success">{{ $status_counts['selesai'] }}</div>
+                                </div>
+                                <i class="bi bi-check-circle-fill fs-4 text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Status & Pencarian -->
+                    <div class="row g-2 align-items-center">
+                        <div class="col-lg-7">
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ route('lapor.create') }}#riwayat"
+                                   class="btn filter-pill {{ $status_filter === null ? 'btn-dark' : 'btn-outline-secondary' }}">
+                                    Semua ({{ $status_counts['semua'] }})
+                                </a>
+                                <a href="{{ route('lapor.create', ['status' => 'diproses']) }}#riwayat"
+                                   class="btn filter-pill {{ $status_filter === 'diproses' ? 'btn-primary' : 'btn-outline-primary' }}">
+                                    <i class="bi bi-gear-wide-connected me-1"></i>Diproses ({{ $status_counts['diproses'] }})
+                                </a>
+                                <a href="{{ route('lapor.create', ['status' => 'selesai']) }}#riwayat"
+                                   class="btn filter-pill {{ $status_filter === 'selesai' ? 'btn-success' : 'btn-outline-success' }}">
+                                    <i class="bi bi-check-all me-1"></i>Selesai ({{ $status_counts['selesai'] }})
+                                </a>
+                                <a href="{{ route('lapor.create', ['status' => 'menunggu']) }}#riwayat"
+                                   class="btn filter-pill {{ $status_filter === 'menunggu' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark' }}">
+                                    <i class="bi bi-clock-history me-1"></i>Menunggu ({{ $status_counts['menunggu'] }})
+                                </a>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                                <input type="text" id="riwayatSearchInput" class="form-control border-start-0" placeholder="Cari keluhan, kategori, atau status...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat Read-Only -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 history-table" id="tableRiwayat">
+                        <thead>
+                            <tr>
+                                <th style="width: 135px;">Tanggal</th>
+                                <th>Isi Laporan</th>
+                                <th style="width: 78px;">Foto</th>
+                                <th style="width: 165px;">Kategori AI</th>
+                                <th style="width: 140px;">Urgensi AI</th>
+                                <th style="width: 145px;">Status</th>
+                                <th class="text-center" style="width: 130px;">Detail</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($riwayat_pengaduan as $pengaduan)
+                                @php
+                                    $fotoSrc = null;
+                                    if ($pengaduan->foto) {
+                                        $fotoSrc = str_starts_with($pengaduan->foto, 'data:image/') || str_starts_with($pengaduan->foto, 'http://') || str_starts_with($pengaduan->foto, 'https://')
+                                            ? $pengaduan->foto
+                                            : '/uploads/'.$pengaduan->foto;
+                                    }
+                                    $kat = $pengaduan->kategori_ai ?? 'Tidak Diketahui';
+                                    $urg = $pengaduan->urgensi_ai ?? 'Tidak Diketahui';
+                                    $statusLabel = match ($pengaduan->status) {
+                                        'diproses' => 'Diproses',
+                                        'selesai' => 'Selesai',
+                                        default => 'Menunggu',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark small">{{ $pengaduan->created_at?->format('d M Y') }}</div>
+                                        <div class="text-muted" style="font-size: 0.76rem;">{{ $pengaduan->created_at?->format('H:i') }} WIB</div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-medium text-dark small">{{ \Illuminate\Support\Str::limit($pengaduan->isi_laporan, 90) }}</div>
+                                    </td>
+                                    <td>
+                                        @if ($fotoSrc)
+                                            <img src="{{ $fotoSrc }}"
+                                                 alt="Bukti Foto"
+                                                 class="photo-thumb"
+                                                 data-tanggal="{{ $pengaduan->created_at?->format('d M Y H:i') }} WIB"
+                                                 data-laporan="{{ $pengaduan->isi_laporan }}"
+                                                 data-kategori="{{ $kat }}"
+                                                 data-urgensi="{{ $urg }}"
+                                                 data-status="{{ $statusLabel }}"
+                                                 data-status-key="{{ $pengaduan->status }}"
+                                                 data-foto="{{ $fotoSrc }}"
+                                                 onclick="showDetailModal(this)"
+                                                 title="Klik untuk lihat detail">
+                                        @else
+                                            <div class="photo-placeholder" title="Tidak ada foto">
+                                                <i class="bi bi-card-image"></i>
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($kat === 'Infrastruktur')
+                                            <span class="badge-custom bg-primary-subtle text-primary border border-primary-subtle">
+                                                <i class="bi bi-cone-striped"></i> Infrastruktur
+                                            </span>
+                                        @elseif ($kat === 'Kebersihan')
+                                            <span class="badge-custom bg-success-subtle text-success border border-success-subtle">
+                                                <i class="bi bi-trash3"></i> Kebersihan
+                                            </span>
+                                        @elseif ($kat === 'Keamanan')
+                                            <span class="badge-custom bg-danger-subtle text-danger border border-danger-subtle">
+                                                <i class="bi bi-shield-lock"></i> Keamanan
+                                            </span>
+                                        @elseif ($kat === 'Fasilitas Umum')
+                                            <span class="badge-custom bg-info-subtle text-info-emphasis border border-info-subtle">
+                                                <i class="bi bi-building"></i> Fasilitas Umum
+                                            </span>
+                                        @else
+                                            <span class="badge-custom bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                                <i class="bi bi-question-circle"></i> {{ $kat }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($urg === 'Tinggi')
+                                            <span class="badge-custom bg-danger text-white shadow-sm">
+                                                <i class="bi bi-fire"></i> Tinggi
+                                            </span>
+                                        @elseif ($urg === 'Sedang')
+                                            <span class="badge-custom bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                                <i class="bi bi-exclamation-circle"></i> Sedang
+                                            </span>
+                                        @elseif ($urg === 'Rendah')
+                                            <span class="badge-custom bg-success-subtle text-success border border-success-subtle">
+                                                <i class="bi bi-check-circle"></i> Rendah
+                                            </span>
+                                        @else
+                                            <span class="badge-custom bg-secondary-subtle text-secondary border border-secondary-subtle">
+                                                <i class="bi bi-dash-circle"></i> {{ $urg }}
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @if ($pengaduan->status === 'selesai')
+                                            <span class="badge-custom bg-success text-white shadow-sm">
+                                                <i class="bi bi-check-all"></i> Selesai
+                                            </span>
+                                        @elseif ($pengaduan->status === 'diproses')
+                                            <span class="badge-custom bg-primary text-white shadow-sm">
+                                                <i class="bi bi-gear-wide-connected"></i> Diproses
+                                            </span>
+                                        @else
+                                            <span class="badge-custom bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                                <i class="bi bi-clock-history"></i> Menunggu
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary rounded-3 px-2 py-1 text-nowrap"
+                                                data-tanggal="{{ $pengaduan->created_at?->format('d M Y H:i') }} WIB"
+                                                data-laporan="{{ $pengaduan->isi_laporan }}"
+                                                data-kategori="{{ $kat }}"
+                                                data-urgensi="{{ $urg }}"
+                                                data-status="{{ $statusLabel }}"
+                                                data-status-key="{{ $pengaduan->status }}"
+                                                data-foto="{{ $fotoSrc ?? '' }}"
+                                                onclick="showDetailModal(this)">
+                                            <i class="bi bi-eye me-1"></i>Lihat Detail
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="bi bi-folder-x fs-1 d-block mb-2 text-secondary"></i>
+                                        <h6 class="fw-bold mb-1">Belum Ada Laporan pada Filter Ini</h6>
+                                        <p class="small mb-0">
+                                            @if ($status_filter !== null)
+                                                Belum ada pengaduan dengan status <strong>{{ ucfirst($status_filter) }}</strong>.
+                                            @else
+                                                Laporan yang dikirim warga akan tampil beserta hasil analisis AI dan statusnya di sini.
+                                            @endif
+                                        </p>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+                @if ($riwayat_pengaduan->hasPages())
+                    <div class="p-3 border-top bg-light d-flex flex-column flex-md-row align-items-center justify-content-between gap-2">
+                        <div class="small text-muted">
+                            Menampilkan <strong>{{ $riwayat_pengaduan->firstItem() }}–{{ $riwayat_pengaduan->lastItem() }}</strong> dari <strong>{{ $riwayat_pengaduan->total() }}</strong> laporan
+                        </div>
+                        <div>
+                            {{ $riwayat_pengaduan->fragment('riwayat')->links('pagination::bootstrap-5') }}
+                        </div>
+                    </div>
+                @endif
+            </div>
+
             <!-- Footer info -->
             <div class="text-center mt-4 text-muted small">
                 SmartLapor &bull; Sistem Layanan Pengaduan Masyarakat Otomatis Berbasis Kecerdasan Buatan
             </div>
-
         </div>
     </div>
 </div>
+
+<!-- Modal Lihat Detail Pengaduan (Read-Only) -->
+<div class="modal fade" id="detailPengaduanModal" tabindex="-1" aria-labelledby="detailPengaduanLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header border-0 bg-dark text-white">
+                <h6 class="modal-title fw-bold mb-0" id="detailPengaduanLabel">
+                    <i class="bi bi-file-text me-2 text-primary"></i>Detail Pengaduan & Status Terkini
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small fw-semibold mb-1">Tanggal</div>
+                        <div class="small fw-bold text-dark" id="detailTanggal">-</div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small fw-semibold mb-1">Kategori AI</div>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="detailKategori">-</span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small fw-semibold mb-1">Urgensi AI</div>
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" id="detailUrgensi">-</span>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="text-muted small fw-semibold mb-1">Status</div>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" id="detailStatus">-</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="text-muted small fw-semibold mb-1">Isi Laporan Lengkap</div>
+                    <div class="p-3 bg-light rounded-3 border text-dark small" id="detailLaporan" style="white-space: pre-wrap;">-</div>
+                </div>
+
+                <div id="detailFotoWrapper" class="d-none">
+                    <div class="text-muted small fw-semibold mb-2">Foto Bukti</div>
+                    <div class="text-center p-2 bg-light rounded-3 border">
+                        <img id="detailFoto" src="" alt="Foto Bukti Pengaduan" class="img-fluid rounded-3" style="max-height: 360px; object-fit: contain;">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     // Preview gambar sebelum diupload
@@ -255,6 +638,60 @@
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Sedang dianalisis oleh AI... Mohon tunggu...';
     });
+
+    // Pencarian cepat pada tabel riwayat halaman aktif
+    const riwayatSearchInput = document.getElementById('riwayatSearchInput');
+    if (riwayatSearchInput) {
+        riwayatSearchInput.addEventListener('keyup', function() {
+            const keyword = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#tableRiwayat tbody tr');
+            rows.forEach(function(row) {
+                if (row.querySelector('td[colspan]')) {
+                    return;
+                }
+                row.style.display = row.innerText.toLowerCase().includes(keyword) ? '' : 'none';
+            });
+        });
+    }
+
+    // Modal detail pengaduan (read-only)
+    function showDetailModal(element) {
+        const tanggal = element.getAttribute('data-tanggal') || '-';
+        const laporan = element.getAttribute('data-laporan') || '-';
+        const kategori = element.getAttribute('data-kategori') || 'Tidak Diketahui';
+        const urgensi = element.getAttribute('data-urgensi') || 'Tidak Diketahui';
+        const status = element.getAttribute('data-status') || 'Menunggu';
+        const statusKey = element.getAttribute('data-status-key') || 'menunggu';
+        const foto = element.getAttribute('data-foto') || '';
+
+        document.getElementById('detailTanggal').innerText = tanggal;
+        document.getElementById('detailLaporan').innerText = laporan;
+        document.getElementById('detailKategori').innerText = kategori;
+        document.getElementById('detailUrgensi').innerText = urgensi;
+
+        const statusBadge = document.getElementById('detailStatus');
+        statusBadge.innerText = status;
+        if (statusKey === 'selesai') {
+            statusBadge.className = 'badge bg-success text-white';
+        } else if (statusKey === 'diproses') {
+            statusBadge.className = 'badge bg-primary text-white';
+        } else {
+            statusBadge.className = 'badge bg-warning-subtle text-warning-emphasis border border-warning-subtle';
+        }
+
+        const fotoWrapper = document.getElementById('detailFotoWrapper');
+        const fotoImg = document.getElementById('detailFoto');
+        if (foto) {
+            fotoImg.src = foto;
+            fotoWrapper.classList.remove('d-none');
+        } else {
+            fotoImg.removeAttribute('src');
+            fotoWrapper.classList.add('d-none');
+        }
+
+        const modal = new bootstrap.Modal(document.getElementById('detailPengaduanModal'));
+        modal.show();
+    }
 </script>
 
 </body>

@@ -10,20 +10,51 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
 use Throwable;
 
 class PengaduanController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $data_pengaduan = Pengaduan::latest()->get();
 
         return view('pengaduan.index', ['semua_pengaduan' => $data_pengaduan]);
     }
 
-    public function create()
+    public function create(Request $request): View
     {
-        return view('pengaduan.create');
+        $allowedStatuses = ['menunggu', 'diproses', 'selesai'];
+        $requestedStatus = strtolower((string) $request->query('status', ''));
+        $statusFilter = in_array($requestedStatus, $allowedStatuses, true) ? $requestedStatus : null;
+
+        $countsByStatus = Pengaduan::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $statusCounts = [
+            'semua' => (int) $countsByStatus->sum(),
+            'menunggu' => (int) ($countsByStatus['menunggu'] ?? 0),
+            'diproses' => (int) ($countsByStatus['diproses'] ?? 0),
+            'selesai' => (int) ($countsByStatus['selesai'] ?? 0),
+        ];
+
+        $riwayatQuery = Pengaduan::query()
+            ->select(['id', 'isi_laporan', 'foto', 'kategori_ai', 'urgensi_ai', 'status', 'created_at'])
+            ->latest();
+
+        if ($statusFilter !== null) {
+            $riwayatQuery->where('status', $statusFilter);
+        }
+
+        $riwayatPengaduan = $riwayatQuery->paginate(10)->withQueryString();
+
+        return view('pengaduan.create', [
+            'riwayat_pengaduan' => $riwayatPengaduan,
+            'status_counts' => $statusCounts,
+            'status_filter' => $statusFilter,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
