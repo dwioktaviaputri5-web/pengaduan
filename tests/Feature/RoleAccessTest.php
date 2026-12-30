@@ -114,4 +114,23 @@ class RoleAccessTest extends TestCase
         $response->assertRedirect('/admin/pengaduan');
         $this->assertAuthenticatedAs($admin);
     }
+
+    public function test_admin_dashboard_generates_https_form_actions_behind_https_proxy(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pengaduan = Pengaduan::create([
+            'isi_laporan' => 'Tes proxy HTTPS',
+            'status' => 'selesai',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->withHeader('X-Forwarded-Proto', 'https')
+            ->get('/admin/pengaduan');
+
+        $response->assertStatus(200);
+        $response->assertSee('action="https://', false);
+        $response->assertSee("/admin/pengaduan/{$pengaduan->id}/status", false);
+        $response->assertSee('data-action="https://', false);
+        $response->assertDontSee('action="http://', false);
+    }
 }
