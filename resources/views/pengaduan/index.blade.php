@@ -298,15 +298,14 @@
                     <tr>
                         <td class="text-center fw-semibold text-muted">{{ $index + 1 }}</td>
                         <td>
-                            @if ($pengaduan->foto)
+                            @if ($pengaduan->has_foto)
                                 @php
-                                    $fotoSrc = str_starts_with($pengaduan->foto, 'data:image/') || str_starts_with($pengaduan->foto, 'http://') || str_starts_with($pengaduan->foto, 'https://')
-                                        ? $pengaduan->foto
-                                        : '/uploads/'.$pengaduan->foto;
+                                    $fotoSrc = route('pengaduan.foto', $pengaduan);
                                 @endphp
                                 <img src="{{ $fotoSrc }}"
                                      alt="Bukti Foto"
                                      class="photo-thumb"
+                                     loading="lazy"
                                      data-src="{{ $fotoSrc }}"
                                      data-desc="{{ $pengaduan->isi_laporan }}"
                                      onclick="showImageModal(this)"

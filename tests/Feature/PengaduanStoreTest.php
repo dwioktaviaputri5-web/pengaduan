@@ -123,7 +123,14 @@ class PengaduanStoreTest extends TestCase
 
             $dashboard = $this->actingAs($admin)->get(route('admin.pengaduan'));
             $dashboard->assertStatus(200);
-            $dashboard->assertSee('src="data:image/', false);
+            $dashboard->assertSee(route('pengaduan.foto', $pengaduan), false);
+            $dashboard->assertDontSee('data:image/', false);
+
+            $photoResponse = $this->actingAs($admin)->get(route('pengaduan.foto', $pengaduan));
+            $photoResponse->assertStatus(200);
+            $photoResponse->assertHeader('Content-Type', 'image/png');
+            $photoResponse->assertHeader('X-Content-Type-Options', 'nosniff');
+            $this->assertSame($pngBytes, $photoResponse->getContent());
 
             $pengaduan->update(['status' => 'selesai']);
             $deleteResponse = $this->actingAs($admin)->delete(route('pengaduan.destroy', $pengaduan));

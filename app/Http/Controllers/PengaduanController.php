@@ -5,19 +5,25 @@ namespace App\Http\Controllers;
 use App\Models\Pengaduan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
 
 class PengaduanController extends Controller
 {
     public function index(): View
     {
-        $data_pengaduan = Pengaduan::latest()->get();
+        $data_pengaduan = Pengaduan::query()
+            ->select(['id', 'isi_laporan', 'kategori_ai', 'urgensi_ai', 'status', 'created_at'])
+            ->selectRaw("CASE WHEN foto IS NOT NULL AND foto <> '' THEN 1 ELSE 0 END AS has_foto")
+            ->latest()
+            ->get();
 
         return view('pengaduan.index', ['semua_pengaduan' => $data_pengaduan]);
     }
@@ -41,7 +47,8 @@ class PengaduanController extends Controller
         ];
 
         $riwayatQuery = Pengaduan::query()
-            ->select(['id', 'isi_laporan', 'foto', 'kategori_ai', 'urgensi_ai', 'status', 'created_at'])
+            ->select(['id', 'isi_laporan', 'kategori_ai', 'urgensi_ai', 'status', 'created_at'])
+            ->selectRaw("CASE WHEN foto IS NOT NULL AND foto <> '' THEN 1 ELSE 0 END AS has_foto")
             ->latest();
 
         if ($statusFilter !== null) {
@@ -54,6 +61,53 @@ class PengaduanController extends Controller
             'riwayat_pengaduan' => $riwayatPengaduan,
             'status_counts' => $statusCounts,
             'status_filter' => $statusFilter,
+        ]);
+    }
+
+    /**
+     * Melayani foto pengaduan secara terpisah agar HTML halaman tetap ringan (menghindari batas payload Vercel).
+     */
+    public function foto(Pengaduan $pengaduan): Response|RedirectResponse|BinaryFileResponse
+    {
+        $foto = (string) ($pengaduan->foto ?? '');
+
+        if ($foto === '') {
+            abort(404);
+        }
+
+        if (str_starts_with($foto, 'http://') || str_starts_with($foto, 'https://')) {
+            return redirect()->away($foto);
+        }
+
+        if (str_starts_with($foto, 'data:image/')) {
+            if (! preg_match('/^data:(image\/(?:jpeg|jpg|png|gif|webp));base64,(.+)$/si', $foto, $matches)) {
+                abort(404);
+            }
+
+            $mimeType = strtolower($matches[1]) === 'image/jpg' ? 'image/jpeg' : strtolower($matches[1]);
+            $binary = base64_decode($matches[2], true);
+
+            if ($binary === false) {
+                abort(404);
+            }
+
+            return response($binary, 200, [
+                'Content-Type' => $mimeType,
+                'Cache-Control' => 'private, max-age=86400',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        }
+
+        $safeFilename = basename($foto);
+        $photoPath = public_path('uploads/'.$safeFilename);
+
+        if (! File::exists($photoPath)) {
+            abort(404);
+        }
+
+        return response()->file($photoPath, [
+            'Cache-Control' => 'private, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

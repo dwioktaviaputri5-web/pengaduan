@@ -20,6 +20,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/lapor', [PengaduanController::class, 'create'])->name('lapor.create');
     Route::post('/lapor', [PengaduanController::class, 'store'])->name('lapor.store');
+    Route::get('/pengaduan/{pengaduan}/foto', [PengaduanController::class, 'foto'])->name('pengaduan.foto');
 });
 
 // Dashboard Admin & Manajemen Status (Hanya bisa diakses oleh akun Administrator)

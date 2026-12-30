@@ -29,7 +29,7 @@ class WargaRiwayatPengaduanTest extends TestCase
             'status' => 'diproses',
         ]);
 
-        Pengaduan::create([
+        $fotoPengaduan = Pengaduan::create([
             'isi_laporan' => 'Sampah pasar sudah dibersihkan petugas',
             'kategori_ai' => 'Kebersihan',
             'urgensi_ai' => 'Rendah',
@@ -54,7 +54,25 @@ class WargaRiwayatPengaduanTest extends TestCase
         $response->assertSee('Diproses');
         $response->assertSee('Selesai');
         $response->assertSee('Lihat Detail');
-        $response->assertSee('src="data:image/png;base64,', false);
+        $response->assertSee(route('pengaduan.foto', $fotoPengaduan), false);
+        $response->assertDontSee('data:image/', false);
+
+        $this->actingAs($warga)
+            ->get(route('pengaduan.foto', $fotoPengaduan))
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_guest_cannot_view_pengaduan_foto(): void
+    {
+        $pengaduan = Pengaduan::create([
+            'isi_laporan' => 'Foto privat warga',
+            'status' => 'menunggu',
+            'foto' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        ]);
+
+        $this->get(route('pengaduan.foto', $pengaduan))
+            ->assertRedirect(route('login'));
     }
 
     public function test_warga_can_filter_riwayat_by_allowed_status_and_ignores_invalid_status(): void

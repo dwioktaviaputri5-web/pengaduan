@@ -411,12 +411,9 @@
                         <tbody>
                             @forelse ($riwayat_pengaduan as $pengaduan)
                                 @php
-                                    $fotoSrc = null;
-                                    if ($pengaduan->foto) {
-                                        $fotoSrc = str_starts_with($pengaduan->foto, 'data:image/') || str_starts_with($pengaduan->foto, 'http://') || str_starts_with($pengaduan->foto, 'https://')
-                                            ? $pengaduan->foto
-                                            : '/uploads/'.$pengaduan->foto;
-                                    }
+                                    $fotoSrc = $pengaduan->has_foto
+                                        ? route('pengaduan.foto', $pengaduan)
+                                        : null;
                                     $kat = $pengaduan->kategori_ai ?? 'Tidak Diketahui';
                                     $urg = $pengaduan->urgensi_ai ?? 'Tidak Diketahui';
                                     $statusLabel = match ($pengaduan->status) {
@@ -438,6 +435,7 @@
                                             <img src="{{ $fotoSrc }}"
                                                  alt="Bukti Foto"
                                                  class="photo-thumb"
+                                                 loading="lazy"
                                                  data-tanggal="{{ $pengaduan->created_at?->format('d M Y H:i') }} WIB"
                                                  data-laporan="{{ $pengaduan->isi_laporan }}"
                                                  data-kategori="{{ $kat }}"
