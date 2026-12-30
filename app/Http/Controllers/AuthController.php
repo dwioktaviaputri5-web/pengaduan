@@ -41,7 +41,9 @@ class AuthController extends Controller
 
             $user = Auth::user();
             if ($user->isAdmin()) {
-                return redirect()->intended('/admin/pengaduan')->with('success', 'Selamat datang kembali, Administrator '.$user->name.'!');
+                $request->session()->forget('url.intended');
+
+                return redirect()->route('admin.pengaduan')->with('success', 'Selamat datang kembali, Administrator '.$user->name.'!');
             }
 
             return redirect()->intended('/lapor')->with('success', 'Selamat datang kembali, '.$user->name.'!');

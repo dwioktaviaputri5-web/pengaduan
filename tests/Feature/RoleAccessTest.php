@@ -96,4 +96,22 @@ class RoleAccessTest extends TestCase
         $response->assertRedirect('/admin/pengaduan');
         $this->assertAuthenticatedAs($admin);
     }
+
+    public function test_admin_login_redirects_to_admin_dashboard_even_when_intended_url_is_lapor(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'admin.intended@example.com',
+            'password' => bcrypt('admin123'),
+        ]);
+
+        $this->get('/lapor')->assertRedirect('/login');
+
+        $response = $this->post('/login', [
+            'email' => 'admin.intended@example.com',
+            'password' => 'admin123',
+        ]);
+
+        $response->assertRedirect('/admin/pengaduan');
+        $this->assertAuthenticatedAs($admin);
+    }
 }
