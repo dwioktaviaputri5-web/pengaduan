@@ -133,4 +133,28 @@ class RoleAccessTest extends TestCase
         $response->assertSee('data-action="https://', false);
         $response->assertDontSee('action="http://', false);
     }
+
+    public function test_admin_can_update_pengaduan_status_to_diproses_and_selesai(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pengaduan = Pengaduan::create([
+            'isi_laporan' => 'Uji ubah status admin',
+            'status' => 'menunggu',
+        ]);
+
+        foreach (['diproses', 'selesai'] as $nextStatus) {
+            $response = $this->actingAs($admin)
+                ->withHeader('X-Forwarded-Proto', 'https')
+                ->patch(route('pengaduan.updateStatus', $pengaduan->id), [
+                    'status' => $nextStatus,
+                ]);
+
+            $response->assertRedirect(route('admin.pengaduan'));
+            $response->assertSessionHas('success');
+            $this->assertDatabaseHas('pengaduans', [
+                'id' => $pengaduan->id,
+                'status' => $nextStatus,
+            ]);
+        }
+    }
 }

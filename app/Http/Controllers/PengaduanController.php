@@ -121,7 +121,7 @@ class PengaduanController extends Controller
             'status' => $request->status,
         ]);
 
-        return redirect()->back()->with('success', 'Status pengaduan #'.$id.' berhasil diubah menjadi '.strtoupper($request->status));
+        return redirect()->route('admin.pengaduan')->with('success', 'Status pengaduan #'.$id.' berhasil diubah menjadi '.strtoupper($request->status));
     }
 
     /**

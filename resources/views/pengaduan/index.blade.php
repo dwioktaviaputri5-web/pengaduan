@@ -398,8 +398,8 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="menunggu">
-                                                <button type="submit" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 {{ $pengaduan->status == 'menunggu' ? 'active fw-bold' : '' }}">
-                                                    <i class="bi bi-clock-history text-warning"></i> Menunggu
+                                                <button type="submit" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 {{ $pengaduan->status == 'menunggu' ? 'active fw-bold' : '' }}" {{ $pengaduan->status == 'menunggu' ? 'disabled' : '' }}>
+                                                    <i class="bi bi-clock-history {{ $pengaduan->status == 'menunggu' ? '' : 'text-warning' }}"></i> Menunggu
                                                 </button>
                                             </form>
                                         </li>
@@ -408,8 +408,8 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="diproses">
-                                                <button type="submit" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 {{ $pengaduan->status == 'diproses' ? 'active fw-bold' : '' }}">
-                                                    <i class="bi bi-gear-wide-connected text-primary"></i> Diproses
+                                                <button type="submit" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 {{ $pengaduan->status == 'diproses' ? 'active fw-bold' : '' }}" {{ $pengaduan->status == 'diproses' ? 'disabled' : '' }}>
+                                                    <i class="bi bi-gear-wide-connected {{ $pengaduan->status == 'diproses' ? '' : 'text-primary' }}"></i> Diproses
                                                 </button>
                                             </form>
                                         </li>
@@ -418,8 +418,8 @@
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="status" value="selesai">
-                                                <button type="submit" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 {{ $pengaduan->status == 'selesai' ? 'active fw-bold' : '' }}">
-                                                    <i class="bi bi-check-all text-success"></i> Selesai
+                                                <button type="submit" class="dropdown-item rounded-2 py-2 d-flex align-items-center gap-2 {{ $pengaduan->status == 'selesai' ? 'active fw-bold' : '' }}" {{ $pengaduan->status == 'selesai' ? 'disabled' : '' }}>
+                                                    <i class="bi bi-check-all {{ $pengaduan->status == 'selesai' ? '' : 'text-success' }}"></i> Selesai
                                                 </button>
                                             </form>
                                         </li>
