@@ -299,10 +299,17 @@
                         <td class="text-center fw-semibold text-muted">{{ $index + 1 }}</td>
                         <td>
                             @if ($pengaduan->foto)
-                                <img src="/uploads/{{ $pengaduan->foto }}" 
-                                     alt="Bukti Foto" 
+                                @php
+                                    $fotoSrc = str_starts_with($pengaduan->foto, 'data:image/') || str_starts_with($pengaduan->foto, 'http://') || str_starts_with($pengaduan->foto, 'https://')
+                                        ? $pengaduan->foto
+                                        : '/uploads/'.$pengaduan->foto;
+                                @endphp
+                                <img src="{{ $fotoSrc }}"
+                                     alt="Bukti Foto"
                                      class="photo-thumb"
-                                     onclick="showImageModal('/uploads/{{ $pengaduan->foto }}', '{{ addslashes($pengaduan->isi_laporan) }}')"
+                                     data-src="{{ $fotoSrc }}"
+                                     data-desc="{{ $pengaduan->isi_laporan }}"
+                                     onclick="showImageModal(this)"
                                      title="Klik untuk perbesar">
                             @else
                                 <div class="photo-placeholder" title="Tidak ada foto">
@@ -522,9 +529,9 @@
     });
 
     // Image modal preview
-    function showImageModal(src, desc) {
-        document.getElementById('modalImg').src = src;
-        document.getElementById('modalDesc').innerText = '"' + desc + '"';
+    function showImageModal(element) {
+        document.getElementById('modalImg').src = element.getAttribute('data-src');
+        document.getElementById('modalDesc').innerText = '"' + element.getAttribute('data-desc') + '"';
         const modal = new bootstrap.Modal(document.getElementById('fotoModal'));
         modal.show();
     }

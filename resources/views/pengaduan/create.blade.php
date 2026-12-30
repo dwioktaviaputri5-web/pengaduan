@@ -192,7 +192,7 @@
                                 <span class="text-danger small">*Wajib</span>
                             </label>
                             <textarea class="form-control" id="isi_laporan" name="isi_laporan" rows="4" 
-                                placeholder="Tuliskan secara jelas, contoh: Ada jalan berlubang cukup besar dan lampu jalan padam di persimpangan jalan utama, sangat membahayakan warga..." required></textarea>
+                                placeholder="Tuliskan secara jelas, contoh: Ada jalan berlubang cukup besar dan lampu jalan padam di persimpangan jalan utama, sangat membahayakan warga..." required>{{ old('isi_laporan') }}</textarea>
                             <div class="form-text small text-muted mt-1">
                                 <i class="bi bi-info-circle me-1"></i> Gemini AI akan membaca kalimat keluhan ini untuk menentukan tingkat urgensi & kategori.
                             </div>
